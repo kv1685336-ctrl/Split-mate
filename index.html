@@ -1,0 +1,1133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#635bff">
+<title>Split-Mate</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root {
+  font-family: Inter, system-ui, sans-serif;
+  color-scheme: light;
+  --bg:#f5f6fa;
+  --surface:#ffffff;
+  --surface2:#f0f1f7;
+  --text:#171923;
+  --muted:#777b8b;
+  --border:#e7e8ef;
+  --primary:#635bff;
+  --primary-hover:#5148ed;
+  --green:#139b70;
+  --red:#dc5555;
+  --shadow:0 8px 30px rgba(30,35,70,.06);
+}
+[data-theme="dark"] {
+  color-scheme:dark;
+  --bg:#101116;
+  --surface:#191b23;
+  --surface2:#242631;
+  --text:#f4f4fa;
+  --muted:#a1a3b2;
+  --border:#30323d;
+  --primary:#817aff;
+  --primary-hover:#958fff;
+  --green:#42d5a3;
+  --red:#ff7777;
+  --shadow:0 8px 30px rgba(0,0,0,.18);
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  transition:background .2s,color .2s;
+}
+button,input,select {font:inherit}
+button {cursor:pointer}
+.hidden {display:none!important}
+.muted {color:var(--muted)}
+.small {font-size:12px}
+.brand {
+  font-size:22px;
+  font-weight:850;
+  letter-spacing:-1px;
+}
+.brand span {color:var(--primary)}
+header {
+  height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 6%;
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.header-right {display:flex;align-items:center;gap:12px}
+.icon-btn {
+  border:1px solid var(--border);
+  background:var(--surface2);
+  color:var(--text);
+  border-radius:12px;
+  padding:10px 13px;
+}
+.btn {
+  border:0;
+  border-radius:11px;
+  padding:12px 17px;
+  background:var(--primary);
+  color:white;
+  font-weight:700;
+  transition:.2s;
+}
+.btn:hover {background:var(--primary-hover)}
+.btn.secondary {
+  color:var(--text);
+  background:var(--surface2);
+  border:1px solid var(--border);
+}
+.btn.danger {background:var(--red)}
+.btn:disabled {opacity:.5;cursor:not-allowed}
+.container {max-width:1150px;margin:35px auto;padding:0 22px}
+.card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:23px;
+  box-shadow:var(--shadow);
+}
+h1,h2,h3,p {margin-top:0}
+h1 {font-size:32px;letter-spacing:-1.2px}
+h2 {font-size:20px}
+h3 {font-size:16px}
+.auth-wrap {
+  max-width:430px;
+  margin:75px auto;
+  padding:0 20px;
+}
+.auth-wrap .card {padding:30px}
+.field {margin-bottom:16px}
+.field label {
+  display:block;
+  font-size:13px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+.field input,.field select {
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:11px;
+  padding:13px;
+  background:var(--bg);
+  color:var(--text);
+  outline:none;
+}
+.field input:focus,.field select:focus {
+  border-color:var(--primary);
+}
+.full {width:100%}
+.auth-switch {
+  text-align:center;
+  font-size:13px;
+  margin-top:20px;
+}
+.link {
+  color:var(--primary);
+  cursor:pointer;
+  font-weight:700;
+}
+.welcome {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  margin-bottom:28px;
+}
+.welcome p {margin-bottom:0;color:var(--muted)}
+.stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:15px;
+  margin-bottom:24px;
+}
+.stat-label {color:var(--muted);font-size:13px}
+.stat-value {font-size:25px;font-weight:800;margin-top:10px}
+.main-grid {
+  display:grid;
+  grid-template-columns:310px 1fr;
+  gap:20px;
+  align-items:start;
+}
+.sidebar,.content {display:grid;gap:17px}
+.group-list {display:grid;gap:8px}
+.group-btn {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  border:1px solid transparent;
+  border-radius:11px;
+  padding:13px;
+  background:var(--surface2);
+  color:var(--text);
+  text-align:left;
+}
+.group-btn.active {
+  border-color:var(--primary);
+  background:color-mix(in srgb,var(--primary) 10%,var(--surface));
+}
+.group-icon {
+  width:38px;height:38px;
+  display:grid;place-items:center;
+  background:var(--surface2);
+  border-radius:11px;
+  font-size:19px;
+}
+.group-row {display:flex;align-items:center;gap:10px}
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:16px;
+}
+.section-head h2 {margin:0}
+.expense {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 0;
+  border-bottom:1px solid var(--border);
+}
+.expense:last-child {border:0}
+.expense-left {display:flex;align-items:center;gap:12px}
+.expense-title {font-weight:700}
+.expense-amount {font-weight:800}
+.positive {color:var(--green)}
+.negative {color:var(--red)}
+.badge {
+  display:inline-block;
+  border-radius:20px;
+  padding:5px 9px;
+  background:var(--surface2);
+  color:var(--muted);
+  font-size:11px;
+}
+.balance-row {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid var(--border);
+}
+.balance-row:last-child {border:0}
+.empty {
+  text-align:center;
+  padding:35px 12px;
+  color:var(--muted);
+}
+.empty-icon {font-size:36px;margin-bottom:10px}
+.member-list {display:flex;flex-wrap:wrap;gap:8px}
+.member {
+  background:var(--surface2);
+  padding:8px 10px;
+  border-radius:10px;
+  font-size:12px;
+}
+.notice {
+  padding:12px;
+  border-radius:10px;
+  background:var(--surface2);
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.5;
+}
+#toast {
+  position:fixed;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#252735;
+  color:white;
+  padding:13px 20px;
+  border-radius:12px;
+  z-index:20;
+  box-shadow:var(--shadow);
+  max-width:90%;
+  text-align:center;
+}
+.modal-backdrop {
+  position:fixed;
+  inset:0;
+  z-index:10;
+  background:#0009;
+  display:grid;
+  place-items:center;
+  padding:18px;
+}
+.modal {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:25px;
+  width:100%;
+  max-width:440px;
+  max-height:90vh;
+  overflow:auto;
+}
+.modal-actions {
+  display:flex;
+  justify-content:flex-end;
+  gap:9px;
+  margin-top:20px;
+}
+footer {
+  text-align:center;
+  padding:35px 15px;
+  color:var(--muted);
+  font-size:12px;
+}
+@media(max-width:800px) {
+  .main-grid {grid-template-columns:1fr}
+  .stats {grid-template-columns:1fr 1fr}
+  .stat:last-child {grid-column:span 2}
+  header {padding:0 18px}
+  .container {margin:23px auto;padding:0 15px}
+  .welcome {align-items:flex-start;flex-direction:column}
+  h1 {font-size:27px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">Split<span>-Mate.</span></div>
+  <div class="header-right">
+    <button class="icon-btn" id="themeBtn" title="Toggle theme">🌙</button>
+    <button class="btn secondary hidden" id="logoutBtn">Logout</button>
+  </div>
+</header>
+
+<!-- AUTHENTICATION -->
+<section id="authSection" class="auth-wrap">
+  <div class="card">
+    <div class="brand" style="margin-bottom:25px">Split<span>-Mate.</span></div>
+    <h1 id="authTitle">Welcome back.</h1>
+    <p class="muted" id="authSubtitle">Sign in to manage your expenses.</p>
+
+    <form id="authForm">
+      <div class="field hidden" id="nameField">
+        <label>Full name</label>
+        <input id="fullName" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label>Email address</label>
+        <input id="email" type="email" required placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="password" type="password" required minlength="6" placeholder="At least 6 characters">
+      </div>
+      <button class="btn full" id="authSubmit" type="submit">Sign in</button>
+    </form>
+
+    <div class="auth-switch">
+      <span id="switchText">New to Split-Mate?</span>
+      <span class="link" id="switchAuth">Create account</span>
+    </div>
+  </div>
+</section>
+
+<!-- APPLICATION -->
+<main id="appSection" class="container hidden">
+
+  <div class="welcome">
+    <div>
+      <h1 id="welcomeTitle">Your expenses, simplified.</h1>
+      <p>Everything shared. Everything organised.</p>
+    </div>
+    <button class="btn" id="createGroupBtn">＋ Create a group</button>
+  </div>
+
+  <div class="stats">
+    <div class="card stat">
+      <div class="stat-label">Total expenses</div>
+      <div class="stat-value" id="totalExpenses">₹0.00</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">Groups</div>
+      <div class="stat-value" id="groupCount">0</div>
+    </div>
+    <div class="card stat">
+      <div class="stat-label">Your net balance</div>
+      <div class="stat-value" id="netBalance">₹0.00</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <aside class="sidebar">
+      <div class="card">
+        <div class="section-head">
+          <h2>Your groups</h2>
+        </div>
+        <div id="groupList" class="group-list">
+          <div class="empty">No groups yet.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Your account</h3>
+        <div class="small muted">Your user ID — share this with a group creator to be added as a participant.</div>
+        <p id="userId" class="small" style="word-break:break-all;margin-top:12px"></p>
+        <button class="btn secondary full" id="copyIdBtn">Copy user ID</button>
+      </div>
+    </aside>
+
+    <section class="content">
+      <div class="card" id="groupDetails">
+        <div class="empty">
+          <div class="empty-icon">💸</div>
+          <h2>Welcome to Split-Mate</h2>
+          <p>Create a bill group or a trip to get started.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<div id="modalRoot"></div>
+<div id="toast" class="hidden"></div>
+
+<footer>Split-Mate · Split fairly. Travel freely.</footer>
+
+<script>
+// ===========================================
+// 1. SUPABASE CONFIGURATION
+// ===========================================
+
+const SUPABASE_URL = "YOUR_SUPABASE_PROJECT_URL";
+const SUPABASE_KEY = "YOUR_SUPABASE_PUBLISHABLE_KEY";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let groups = [];
+let selectedGroup = null;
+let expenses = [];
+let members = [];
+let isSignup = false;
+let toastTimer;
+
+// ===========================================
+// 2. HELPERS
+// ===========================================
+
+const $ = id => document.getElementById(id);
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function money(value) {
+  return new Intl.NumberFormat("en-IN", {
+    style:"currency",
+    currency:"INR"
+  }).format(Number(value) || 0);
+}
+
+function shortId(id) {
+  return id ? id.slice(0,8) : "Unknown";
+}
+
+function notify(message) {
+  $("toast").textContent = message;
+  $("toast").classList.remove("hidden");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    $("toast").classList.add("hidden");
+  },3000);
+}
+
+function showModal(content) {
+  $("modalRoot").innerHTML = `
+    <div class="modal-backdrop" id="modalBackdrop">
+      <div class="modal">${content}</div>
+    </div>`;
+  $("modalBackdrop").addEventListener("click", e => {
+    if(e.target.id === "modalBackdrop") closeModal();
+  });
+}
+
+function closeModal() {
+  $("modalRoot").innerHTML = "";
+}
+
+function setLoading(button, loading, text="Please wait...") {
+  if(loading) {
+    button.dataset.oldText = button.textContent;
+    button.disabled = true;
+    button.textContent = text;
+  } else {
+    button.disabled = false;
+    button.textContent = button.dataset.oldText || "Submit";
+  }
+}
+
+// ===========================================
+// 3. THEME
+// ===========================================
+
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  $("themeBtn").textContent = theme === "dark" ? "☀️" : "🌙";
+  localStorage.setItem("splitmate-theme",theme);
+}
+
+applyTheme(localStorage.getItem("splitmate-theme") || "light");
+
+$("themeBtn").onclick = () => {
+  const next = document.documentElement.dataset.theme === "dark"
+    ? "light" : "dark";
+  applyTheme(next);
+};
+
+// ===========================================
+// 4. AUTHENTICATION
+// ===========================================
+
+function setAuthMode(signup) {
+  isSignup = signup;
+  $("authTitle").textContent = signup ? "Create your account." : "Welcome back.";
+  $("authSubtitle").textContent = signup
+    ? "Start sharing expenses with friends."
+    : "Sign in to manage your expenses.";
+  $("nameField").classList.toggle("hidden",!signup);
+  $("fullName").required = signup;
+  $("authSubmit").textContent = signup ? "Create account" : "Sign in";
+  $("switchText").textContent = signup
+    ? "Already have an account?" : "New to Split-Mate?";
+  $("switchAuth").textContent = signup ? "Sign in" : "Create account";
+}
+
+$("switchAuth").onclick = () => setAuthMode(!isSignup);
+
+$("authForm").onsubmit = async e => {
+  e.preventDefault();
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const name = $("fullName").value.trim();
+  const button = $("authSubmit");
+
+  setLoading(button,true);
+
+  try {
+    let result;
+
+    if(isSignup) {
+      result = await db.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name:name }
+        }
+      });
+    } else {
+      result = await db.auth.signInWithPassword({
+        email,password
+      });
+    }
+
+    if(result.error) throw result.error;
+
+    if(isSignup && !result.data.session) {
+      notify("Account created! Check your email to verify it.");
+    } else {
+      notify(isSignup ? "Account created!" : "Welcome back!");
+    }
+
+  } catch(error) {
+    notify(error.message);
+  } finally {
+    setLoading(button,false);
+    button.textContent = isSignup ? "Create account" : "Sign in";
+  }
+};
+
+$("logoutBtn").onclick = async () => {
+  const {error} = await db.auth.signOut();
+  if(error) notify(error.message);
+};
+
+// ===========================================
+// 5. AUTH STATE
+// ===========================================
+
+async function enterApp(user) {
+  currentUser = user;
+
+  $("authSection").classList.add("hidden");
+  $("appSection").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("userId").textContent = user.id;
+
+  const name = user.user_metadata?.full_name;
+  $("welcomeTitle").textContent = name
+    ? `Hello, ${name}.`
+    : "Your expenses, simplified.";
+
+  await loadGroups();
+}
+
+function leaveApp() {
+  currentUser = null;
+  groups = [];
+  selectedGroup = null;
+  $("appSection").classList.add("hidden");
+  $("authSection").classList.remove("hidden");
+  $("logoutBtn").classList.add("hidden");
+}
+
+db.auth.onAuthStateChange((event,session) => {
+  if(session?.user) {
+    enterApp(session.user);
+  } else {
+    leaveApp();
+  }
+});
+
+(async function init() {
+  if(SUPABASE_URL.startsWith("YOUR_") ||
+     SUPABASE_KEY.startsWith("YOUR_")) {
+    notify("Add your Supabase URL and publishable key first.");
+    return;
+  }
+  const {data} = await db.auth.getSession();
+  if(data.session) await enterApp(data.session.user);
+})();
+
+// ===========================================
+// 6. CREATE GROUP
+// ===========================================
+
+$("createGroupBtn").onclick = () => {
+  showModal(`
+    <h2>Create a group</h2>
+    <p class="muted small">Organise a bill or a trip with your friends.</p>
+    <form id="createGroupForm">
+      <div class="field">
+        <label>Group name</label>
+        <input id="newGroupName" required maxlength="60"
+          placeholder="e.g. Weekend dinner">
+      </div>
+      <div class="field">
+        <label>Group type</label>
+        <select id="newGroupType">
+          <option value="bill">🍽️ Split a bill</option>
+          <option value="trip">✈️ Split a trip</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn" type="submit">Create group</button>
+      </div>
+    </form>
+  `);
+
+  $("createGroupForm").onsubmit = async e => {
+    e.preventDefault();
+    const name = $("newGroupName").value.trim();
+    const type = $("newGroupType").value;
+
+    const button = e.submitter;
+    setLoading(button,true);
+
+    try {
+      const {data:group,error} = await db
+        .from("groups")
+        .insert({
+          name,
+          type,
+          created_by:currentUser.id
+        })
+        .select()
+        .single();
+
+      if(error) throw error;
+
+      const {error:memberError} = await db
+        .from("group_members")
+        .insert({
+          group_id:group.id,
+          user_id:currentUser.id
+        });
+
+      if(memberError) throw memberError;
+
+      closeModal();
+      notify("Group created successfully!");
+      await loadGroups();
+      await selectGroup(group.id);
+
+    } catch(error) {
+      notify(error.message);
+    } finally {
+      setLoading(button,false,"Create group");
+    }
+  };
+};
+
+// ===========================================
+// 7. LOAD GROUPS
+// ===========================================
+
+async function loadGroups() {
+  const {data,error} = await db
+    .from("groups")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error) {
+    notify(error.message);
+    return;
+  }
+
+  groups = data || [];
+  renderGroups();
+  await updateDashboard();
+}
+
+function renderGroups() {
+  if(!groups.length) {
+    $("groupList").innerHTML =
+      `<div class="empty small">No groups yet.<br>Create your first group!</div>`;
+    return;
+  }
+
+  $("groupList").innerHTML = groups.map(g => `
+    <button class="group-btn ${selectedGroup?.id===g.id?"active":""}"
+      onclick="selectGroup('${g.id}')">
+      <span class="group-row">
+        <span class="group-icon">${g.type==="trip"?"✈️":"🍽️"}</span>
+        <span>
+          <strong>${escapeHTML(g.name)}</strong><br>
+          <span class="small muted">${g.type==="trip"?"Trip":"Bill"}</span>
+        </span>
+      </span>
+      <span>›</span>
+    </button>
+  `).join("");
+}
+
+// ===========================================
+// 8. SELECT GROUP
+// ===========================================
+
+async function selectGroup(id) {
+  selectedGroup = groups.find(g => g.id === id);
+  if(!selectedGroup) return;
+
+  renderGroups();
+
+  const {data:memberData,error:memberError} = await db
+    .from("group_members")
+    .select("*")
+    .eq("group_id",id);
+
+  if(memberError) {
+    notify(memberError.message);
+    return;
+  }
+
+  members = memberData || [];
+
+  const {data:expenseData,error:expenseError} = await db
+    .from("expenses")
+    .select("*")
+    .eq("group_id",id)
+    .order("created_at",{ascending:false});
+
+  if(expenseError) {
+    notify(expenseError.message);
+    return;
+  }
+
+  expenses = expenseData || [];
+
+  const ids = expenses.map(e => e.id);
+  let splits = [];
+
+  if(ids.length) {
+    const {data,error} = await db
+      .from("expense_splits")
+      .select("*")
+      .in("expense_id",ids);
+
+    if(error) {
+      notify(error.message);
+      return;
+    }
+    splits = data || [];
+  }
+
+  renderGroupDetails(splits);
+}
+
+// ===========================================
+// 9. GROUP DETAILS AND BALANCES
+// ===========================================
+
+function renderGroupDetails(splits) {
+  const g = selectedGroup;
+  if(!g) return;
+
+  const memberHTML = members.map(m => `
+    <span class="member">
+      ${m.user_id===currentUser.id?"You":shortId(m.user_id)}
+    </span>
+  `).join("");
+
+  let paid = {};
+  let owed = {};
+
+  members.forEach(m => {
+    paid[m.user_id] = 0;
+    owed[m.user_id] = 0;
+  });
+
+  expenses.forEach(e => {
+    paid[e.paid_by] = (paid[e.paid_by] || 0) + Number(e.amount);
+  });
+
+  splits.forEach(s => {
+    owed[s.user_id] = (owed[s.user_id] || 0) + Number(s.amount);
+  });
+
+  const balanceHTML = members.map(m => {
+    const balance = (paid[m.user_id] || 0) - (owed[m.user_id] || 0);
+    const positive = balance >= 0;
+
+    return `
+      <div class="balance-row">
+        <span>${m.user_id===currentUser.id?"You":shortId(m.user_id)}</span>
+        <strong class="${positive?"positive":"negative"}">
+          ${positive?"+":"−"}${money(Math.abs(balance))}
+        </strong>
+      </div>
+    `;
+  }).join("");
+
+  const expenseHTML = expenses.length
+    ? expenses.map(e => `
+      <div class="expense">
+        <div class="expense-left">
+          <div class="group-icon">${categoryIcon(e.category)}</div>
+          <div>
+            <div class="expense-title">${escapeHTML(e.description)}</div>
+            <div class="small muted">
+              Paid by ${e.paid_by===currentUser.id?"You":shortId(e.paid_by)}
+              · ${new Date(e.created_at).toLocaleDateString("en-IN")}
+            </div>
+          </div>
+        </div>
+        <div style="text-align:right">
+          <div class="expense-amount">${money(e.amount)}</div>
+          <span class="badge">${escapeHTML(e.category)}</span>
+        </div>
+      </div>
+    `).join("")
+    : `<div class="empty"><div class="empty-icon">🧾</div>No expenses added yet.</div>`;
+
+  $("groupDetails").innerHTML = `
+    <div class="section-head">
+      <div>
+        <span class="badge">${g.type==="trip"?"✈️ TRIP":"🍽️ BILL"}</span>
+        <h2 style="margin:10px 0 0">${escapeHTML(g.name)}</h2>
+      </div>
+      <button class="btn" onclick="openExpenseModal()">＋ Add expense</button>
+    </div>
+
+    <div style="margin:20px 0">
+      <div class="section-head">
+        <h3>Participants (${members.length})</h3>
+        <button class="btn secondary" onclick="addMember()">＋ Add member</button>
+      </div>
+      <div class="member-list">${memberHTML}</div>
+      <p class="small muted" style="margin-top:10px">
+        Share the group with friends using their account UUIDs.
+      </p>
+    </div>
+
+    <div style="margin:24px 0">
+      <h3>Balances</h3>
+      ${balanceHTML || '<p class="muted small">No participants.</p>'}
+      <p class="notice">
+        Positive balances mean money is owed to that person.
+        Negative balances mean that person owes money.
+      </p>
+    </div>
+
+    <div>
+      <div class="section-head">
+        <h3>Expense history</h3>
+        <span class="badge">${expenses.length} expenses</span>
+      </div>
+      ${expenseHTML}
+    </div>
+  `;
+}
+
+function categoryIcon(category) {
+  const icons = {
+    Food:"🍕",
+    Travel:"🚗",
+    Hotel:"🏨",
+    Fuel:"⛽",
+    Shopping:"🛍️",
+    Tickets:"🎟️",
+    Other:"💸"
+  };
+  return icons[category] || "💸";
+}
+
+// ===========================================
+// 10. ADD GROUP MEMBER
+// ===========================================
+
+async function addMember() {
+  if(!selectedGroup) return;
+
+  const id = prompt("Enter your friend's Supabase user UUID:");
+
+  if(!id) return;
+
+  const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  if(!uuidPattern.test(id.trim())) {
+    notify("Please enter a valid UUID.");
+    return;
+  }
+
+  const {error} = await db
+    .from("group_members")
+    .insert({
+      group_id:selectedGroup.id,
+      user_id:id.trim()
+    });
+
+  if(error) {
+    notify(error.message);
+    return;
+  }
+
+  notify("Member added!");
+  await selectGroup(selectedGroup.id);
+}
+
+// ===========================================
+// 11. ADD EXPENSE
+// ===========================================
+
+function openExpenseModal() {
+  if(!selectedGroup) return;
+
+  showModal(`
+    <h2>Add an expense</h2>
+    <p class="muted small">Enter the total amount. It will be split equally among all participants.</p>
+
+    <form id="expenseForm">
+      <div class="field">
+        <label>Description</label>
+        <input id="expenseDescription" required maxlength="100"
+          placeholder="e.g. Dinner at restaurant">
+      </div>
+
+      <div class="field">
+        <label>Amount (₹)</label>
+        <input id="expenseAmount" type="number" min="0.01"
+          step="0.01" required placeholder="0.00">
+      </div>
+
+      <div class="field">
+        <label>Category</label>
+        <select id="expenseCategory">
+          <option>Food</option>
+          <option>Travel</option>
+          <option>Hotel</option>
+          <option>Fuel</option>
+          <option>Shopping</option>
+          <option>Tickets</option>
+          <option>Other</option>
+        </select>
+      </div>
+
+      <div class="notice">
+        Paid by you. The amount will be divided equally among
+        ${members.length} group members.
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" onclick="closeModal()">Cancel</button>
+        <button type="submit" class="btn">Save expense</button>
+      </div>
+    </form>
+  `);
+
+  $("expenseForm").onsubmit = async e => {
+    e.preventDefault();
+
+    const description = $("expenseDescription").value.trim();
+    const amount = Number($("expenseAmount").value);
+    const category = $("expenseCategory").value;
+    const button = e.submitter;
+
+    if(!members.length) {
+      notify("Add participants first.");
+      return;
+    }
+
+    if(!Number.isFinite(amount) || amount <= 0 || amount > 1000000000) {
+      notify("Enter a valid amount.");
+      return;
+    }
+
+    setLoading(button,true);
+
+    try {
+      const {data:expense,error} = await db
+        .from("expenses")
+        .insert({
+          group_id:selectedGroup.id,
+          paid_by:currentUser.id,
+          description,
+          amount,
+          category
+        })
+        .select()
+        .single();
+
+      if(error) throw error;
+
+      // Split in integer paise to avoid rounding errors.
+      const totalPaise = Math.round(amount * 100);
+      const base = Math.floor(totalPaise / members.length);
+      const remainder = totalPaise % members.length;
+
+      const splitRows = members.map((member,index) => ({
+        expense_id:expense.id,
+        user_id:member.user_id,
+        amount:(base + (index < remainder ? 1 : 0)) / 100
+      }));
+
+      const {error:splitError} = await db
+        .from("expense_splits")
+        .insert(splitRows);
+
+      if(splitError) throw splitError;
+
+      closeModal();
+      notify("Expense saved successfully!");
+      await selectGroup(selectedGroup.id);
+      await updateDashboard();
+
+    } catch(error) {
+      notify(error.message);
+    } finally {
+      setLoading(button,false,"Save expense");
+    }
+  };
+}
+
+// ===========================================
+// 12. DASHBOARD CALCULATIONS
+// ===========================================
+
+async function updateDashboard() {
+  $("groupCount").textContent = groups.length;
+
+  if(!groups.length) {
+    $("totalExpenses").textContent = money(0);
+    $("netBalance").textContent = money(0);
+    return;
+  }
+
+  const {data:expenseData,error} = await db
+    .from("expenses")
+    .select("id,amount,paid_by")
+    .in("group_id",groups.map(g => g.id));
+
+  if(error) {
+    notify(error.message);
+    return;
+  }
+
+  const allExpenses = expenseData || [];
+  const total = allExpenses.reduce((sum,e) =>
+    sum + Number(e.amount),0);
+
+  const expenseIds = allExpenses.map(e => e.id);
+  let myShares = [];
+
+  if(expenseIds.length) {
+    const {data,error:shareError} = await db
+      .from("expense_splits")
+      .select("amount")
+      .eq("user_id",currentUser.id)
+      .in("expense_id",expenseIds);
+
+    if(shareError) {
+      notify(shareError.message);
+      return;
+    }
+
+    myShares = data || [];
+  }
+
+  const paidByMe = allExpenses
+    .filter(e => e.paid_by===currentUser.id)
+    .reduce((sum,e) => sum+Number(e.amount),0);
+
+  const owedByMe = myShares.reduce(
+    (sum,s) => sum+Number(s.amount),0
+  );
+
+  const net = paidByMe - owedByMe;
+
+  $("totalExpenses").textContent = money(total);
+  $("netBalance").textContent =
+    (net > 0 ? "+" : "") + money(net);
+
+  $("netBalance").className =
+    "stat-value " + (net >= 0 ? "positive" : "negative");
+}
+
+// ===========================================
+// 13. COPY USER ID
+// ===========================================
+
+$("copyIdBtn").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(currentUser.id);
+    notify("User ID copied!");
+  } catch {
+    notify("Clipboard unavailable. Copy your ID manually.");
+  }
+};
+</script>
+</body>
+</html>

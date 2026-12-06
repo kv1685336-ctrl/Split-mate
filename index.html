@@ -648,64 +648,84 @@ $("createGroupBtn").onclick = () => {
       </div>
     </form>
   `);
+  
+$("createGroupForm").onsubmit = async e => {
+  e.preventDefault();
 
-  $("createGroupForm").onsubmit = async e => {
-    e.preventDefault();
-    const name = $("newGroupName").value.trim();
-    const type = $("newGroupType").value;
+  const name = $("newGroupName").value.trim();
+  const type = $("newGroupType").value;
+  const button = e.submitter;
 
-    const button = e.submitter;
-    setLoading(button,true);
+  setLoading(button, true);
 
-    try {
-      
-const { data: { user }, error: authError } =
-  await db.auth.getUser();
+  try {
+    // Check the actual Supabase session
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
 
-console.log("Authenticated user:", user);
-console.log("Authentication error:", authError);
+    console.log("SESSION:", sessionData.session);
+    console.log("SESSION ERROR:", sessionError);
 
-if (authError || !user) {
-  throw new Error("You are not properly authenticated. Please log in again.");
-}
+    if (sessionError) throw sessionError;
 
-const { data: group, error } = await db
-  .from("groups")
-  .insert({
-    name,
-    type,
-    created_by: user.id
-  })
-  .select()
-  .single();
-
-console.log("Group result:", group);
-console.log("Group error:", error);
-
-if (error) throw error;
-
-
-      const {error:memberError} = await db
-        .from("group_members")
-        .insert({
-          group_id:group.id,
-          user_id:currentUser.id
-        });
-
-      if(memberError) throw memberError;
-
-      closeModal();
-      notify("Group created successfully!");
-      await loadGroups();
-      await selectGroup(group.id);
-
-    } catch(error) {
-      notify(error.message);
-    } finally {
-      setLoading(button,false,"Create group");
+    if (!sessionData.session) {
+      throw new Error("No active Supabase session. Log in again.");
     }
-  };
+
+    // Verify authenticated user
+    const { data: userData, error: userError } =
+      await db.auth.getUser();
+
+    console.log("USER:", userData.user);
+    console.log("USER ERROR:", userError);
+
+    if (userError) throw userError;
+    if (!userData.user) {
+      throw new Error("Supabase cannot identify the user.");
+    }
+
+    // Create group
+    const { data: group, error } = await db
+      .from("groups")
+      .insert({
+        name: name,
+        type: type,
+        created_by: userData.user.id
+      })
+      .select()
+      .single();
+
+    console.log("CREATED GROUP:", group);
+    console.log("INSERT ERROR:", error);
+
+    if (error) throw error;
+
+    // Add creator as member
+    const { error: memberError } = await db
+      .from("group_members")
+      .insert({
+        group_id: group.id,
+        user_id: userData.user.id
+      });
+
+    if (memberError) throw memberError;
+
+    closeModal();
+    notify("Group created successfully!");
+
+    await loadGroups();
+    await selectGroup(group.id);
+
+  } catch (error) {
+    console.error("SPLIT-MATE ERROR:", error);
+    notify(error.message);
+
+  } finally {
+    setLoading(button, false, "Create group");
+  }
 };
+
+
 
 // ===========================================
 // 7. LOAD GROUPS

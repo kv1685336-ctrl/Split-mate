@@ -658,23 +658,32 @@ $("createGroupBtn").onclick = () => {
     setLoading(button,true);
 
     try {
-      const {data:group,error} = await db
-        .from("groups")
-        .insert({
-          name,
-          type,
-          created_by:currentUser.id
-        })
-        .select()
-        .single();
-      if(error) {
+      
+const { data: { user }, error: authError } =
+  await db.auth.getUser();
 
-  console.error("Group creation error:", error);
+console.log("Authenticated user:", user);
+console.log("Authentication error:", authError);
 
-  throw error;
-      }
+if (authError || !user) {
+  throw new Error("You are not properly authenticated. Please log in again.");
+}
 
-      if(error) throw error;
+const { data: group, error } = await db
+  .from("groups")
+  .insert({
+    name,
+    type,
+    created_by: user.id
+  })
+  .select()
+  .single();
+
+console.log("Group result:", group);
+console.log("Group error:", error);
+
+if (error) throw error;
+
 
       const {error:memberError} = await db
         .from("group_members")

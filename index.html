@@ -667,6 +667,12 @@ $("createGroupBtn").onclick = () => {
         })
         .select()
         .single();
+      if(error) {
+
+  console.error("Group creation error:", error);
+
+  throw error;
+      }
 
       if(error) throw error;
 
